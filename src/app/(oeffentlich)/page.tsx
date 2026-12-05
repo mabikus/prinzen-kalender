@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { I, Orte, ProgrammKarte, TerminBadges, TerminZeile } from "@/components/termin";
 import { ListenSkelett } from "@/components/termin-skelett";
 import { jetztZwischengespeichert } from "@/lib/daten";
@@ -61,10 +61,43 @@ async function Agenda({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   return (
     <div className="space-y-6">
+      {/* Filter ganz oben in eigenem Bereich – wessen Termine angezeigt werden, soll man sofort sehen und ändern können */}
+      <section aria-labelledby="filter-titel" className="rounded-lg border border-linie bg-panel py-3 shadow-[0_1px_3px_rgba(31,26,23,0.06)]">
+        <h2 id="filter-titel" className="px-4 pb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-grau">
+          Termine anzeigen für
+        </h2>
+        <div className="relative">
+          <nav aria-label="Filter" className="overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <ul className="flex gap-2 whitespace-nowrap pr-6">
+              {filterAuswahl.map(({ key: f, label, beschreibung }) => (
+                <li key={f}>
+                  <Link
+                    href={link(f)}
+                    title={beschreibung}
+                    aria-current={f === filter ? "true" : undefined}
+                    className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold ring-1 ring-inset transition ${
+                      f === filter
+                        ? "bg-marke-700 text-white ring-marke-700 shadow-[0_4px_12px_-4px_rgba(155,18,25,0.55)]"
+                        : "bg-papier text-tinte/80 ring-linie hover:text-marke-700 hover:ring-marke-300"
+                    }`}
+                  >
+                    {f === filter ? <I icon={Check} className="size-4" /> : null}
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {/* Zeigt an, dass es seitlich weitergeht */}
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 rounded-r-lg bg-gradient-to-l from-panel to-transparent" />
+        </div>
+      </section>
+
       {naechster && (
         <section className="overflow-hidden rounded-lg border border-linie bg-panel shadow-[0_1px_3px_rgba(31,26,23,0.06)]">
           <p className="bg-marke-700 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
-            Als Nächstes{naechster.datum === jetzt.datum ? " · heute" : ""}
+            Als Nächstes{filter !== "alle" ? ` · ${aktiv.label}` : ""}
+            {naechster.datum === jetzt.datum ? " · heute" : ""}
           </p>
           <Link
             href={`/termin/${encodeURIComponent(naechster.id)}`}
@@ -102,25 +135,6 @@ async function Agenda({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         </section>
       )}
 
-      <nav aria-label="Filter" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ul className="flex gap-2 whitespace-nowrap">
-          {filterAuswahl.map(({ key: f, label, beschreibung }) => (
-            <li key={f}>
-              <Link
-                href={link(f)}
-                title={beschreibung}
-                className={`inline-block rounded-md px-3.5 py-2 text-[15px] font-semibold ring-1 ring-inset transition ${
-                  f === filter
-                    ? "bg-marke-700 text-white ring-marke-700"
-                    : "bg-panel text-tinte/80 ring-linie hover:ring-marke-300 hover:text-marke-700"
-                }`}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       {vergangenAnzahl > 0 && (
         <p className="text-sm">
